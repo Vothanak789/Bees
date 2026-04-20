@@ -1,0 +1,105 @@
+-- 🐝 BEE PRO SCRIPT (BY YOU)
+
+getgenv().AutoFarm = true
+getgenv().AutoBee = true
+getgenv().AutoSell = true
+
+local player = game.Players.LocalPlayer
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+
+Frame.Size = UDim2.new(0, 220, 0, 180)
+Frame.Position = UDim2.new(0, 20, 0, 100)
+Frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+local function makeBtn(name, y, func)
+    local b = Instance.new("TextButton", Frame)
+    b.Size = UDim2.new(1, -20, 0, 40)
+    b.Position = UDim2.new(0, 10, 0, y)
+    b.Text = name
+    b.BackgroundColor3 = Color3.fromRGB(45,45,45)
+
+    b.MouseButton1Click:Connect(function()
+        func(b)
+    end)
+end
+
+-- buttons
+makeBtn("Auto Farm: OFF", 10, function(b)
+    getgenv().AutoFarm = not getgenv().AutoFarm
+    b.Text = "Auto Farm: " .. (getgenv().AutoFarm and "ON" or "OFF")
+end)
+
+makeBtn("Auto Bee: OFF", 60, function(b)
+    getgenv().AutoBee = not getgenv().AutoBee
+    b.Text = "Auto Bee: " .. (getgenv().AutoBee and "ON" or "OFF")
+end)
+
+makeBtn("Auto Sell: OFF", 110, function(b)
+    getgenv().AutoSell = not getgenv().AutoSell
+    b.Text = "Auto Sell: " .. (getgenv().AutoSell and "ON" or "OFF")
+end)
+
+Frame.Active = true
+Frame.Draggable = true
+
+-- get root
+local function getRoot()
+    local c = player.Character or player.CharacterAdded:Wait()
+    return c:WaitForChild("HumanoidRootPart")
+end
+
+-- AUTO FARM
+task.spawn(function()
+    while true do
+        task.wait(0.3)
+        if getgenv().AutoFarm then
+            local root = getRoot()
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Part") and (v.Name:lower():find("flower") or v.Name:lower():find("pollen")) then
+                    root.CFrame = v.CFrame + Vector3.new(0,3,0)
+                    task.wait(0.1)
+                end
+            end
+        end
+    end
+end)
+
+-- AUTO BEE
+task.spawn(function()
+    while true do
+        task.wait(0.3)
+        if getgenv().AutoBee then
+            local root = getRoot()
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v.Name:lower():find("bee") or v.Name:lower():find("mob") then
+                    local hrp = v:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        root.CFrame = hrp.CFrame * CFrame.new(0,0,3)
+                        task.wait(0.2)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- AUTO SELL
+task.spawn(function()
+    while true do
+        task.wait(2)
+        if getgenv().AutoSell then
+            local root = getRoot()
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Part") and (v.Name:lower():find("sell") or v.Name:lower():find("hive")) then
+                    root.CFrame = v.CFrame + Vector3.new(0,3,0)
+                    task.wait(1)
+                end
+            end
+        end
+    end
+end)
+
+print("🐝 Bee PRO Loaded (GitHub Version)")
